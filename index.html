@@ -1237,6 +1237,8 @@ SEEDRISE: function(pixel) {
 		"bee": { elem2:"dead_bug", chance:0.05, oneway:true },
 		"stink_bug": { elem2:"dead_bug", chance:0.1, oneway:true },
 		"cured_meat": { elem1:"salt_water", elem2:"meat" },
+		"sauce": { elem1:"curry", elem2:"curry" },
+		"herb": { elem1:"curry", elem2:"curry" },
 		"water": { elem2:"bubble", attr2:{"clone":"water"}, chance:0.001, tempMin:85 },
 		// electrolysis:
 		"aluminum": { elem1:["hydrogen","hydrogen","oxygen"], charged:true, chance:0.0025 },
@@ -2346,7 +2348,9 @@ SEEDRISE: function(pixel) {
 		"salt_water": { elem2:"broth", tempMin:70 },
 		"sugar_water": { elem2:"broth", tempMin:70 },
 		"dirty_water": { elem2:"broth", tempMin:70, color2:"#d7db69" },
-		"seltzer": { elem2:"broth", tempMin:70 }
+		"seltzer": { elem2:"broth", tempMin:70 },
+		"sauce": { elem1:"curry", elem2:"curry" },
+		"herb": { elem1:"curry", elem2:"curry" }
 	},
 	tempHigh: 300,
 	stateHigh: "ash",
@@ -8486,7 +8490,8 @@ SEEDRISE: function(pixel) {
 		"wheat": { color1:"#dbbd8a", tempMin:70, chance:0.05 },
 		"kelp": { color1:"#7dba57", tempMin:70, chance:0.05 },
 		"tomato": { color1:"#F9A24E", tempMin:70, chance:0.05 },
-		"sauce": { color1:"#F9A24E", tempMin:70, chance:0.05 },
+		"sauce": { elem1:"curry", elem2:"curry" },
+		"herb": { elem1:"curry", elem2:"curry" },
 		"ketchup": { color1:"#F9A24E", tempMin:70, chance:0.05 },
 		"mushroom_stalk": { color1:["#CC9978","#CD8C6F","#BE785E"], tempMin:70, chance:0.05 },
 		"mushroom_cap": { color1:["#CC9978","#CD8C6F","#BE785E"], tempMin:70, chance:0.05 },
@@ -9121,6 +9126,38 @@ SEEDRISE: function(pixel) {
 	density: 1031.33,
 	stain: 0.01,
 	isFood: true
+},
+"curry": {
+	color: ["#d97706", "#b45309", "#f59e0b"],
+	behavior: [
+		["XX", "XX", "XX"],
+		["XX", "XX", "XX"],
+		["M2%15", "M1%60", "M2%15"]
+	],
+	category: "food",
+	state: "liquid",
+	density: 1350,
+	viscosity: 100000,
+	tempHigh: 110,
+	stateHigh: "steam",
+	tempLow: -5,
+	stateLow: "curry_ice",
+	reactions: {
+		"meat": { elem1: "curry", elem2: "cooked_meat", chance: 0.05 },
+		"potato": { elem1: "curry", elem2: "mashed_potato", chance: 0.05 }
+	}
+},
+"curry_ice": {
+	color: ["#fbbf24", "#f59e0b", "#fcd34d"],
+	behavior: behaviors.WALL,
+	category: "food",
+	state: "solid",
+	density: 1200,
+	temp: -10,
+	tempHigh: 0,
+	stateHigh: "curry",
+	breakInto: "curry_ice",
+	hidden: true
 },
 "pumpkin": {
 	color: ["#ff822e","#ff8c2e"],
@@ -14143,6 +14180,22 @@ runAfterLoadList = [];
 function runAfterLoad(func) {
 	runAfterLoadList.push(func);
 }
+runAfterLoad(function() {
+	var bases = ["cooked_meat", "soup", "broth", "water"];
+	var spices = [
+		"chilli_powder", "chillipowder", "onion_powder", "onionpowder",
+		"cumin", "paprika", "saffron", "allspice", "cinnamon_powder", "spice"
+	];
+	bases.forEach(function(base) {
+		if (!elements[base]) return;
+		if (!elements[base].reactions) elements[base].reactions = {};
+		spices.forEach(function(spice) {
+			if (elements[spice]) {
+				elements[base].reactions[spice] = { elem1:"curry", elem2:"curry" };
+			}
+		});
+	});
+});
 runAfterAutogenList = [];
 function runAfterAutogen(callback) {
 	runAfterAutogenList.push(callback);
