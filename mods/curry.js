@@ -11,10 +11,24 @@ elements.curry = {
     viscosity: 100000,
     tempHigh: 110,
     stateHigh: "steam",
+    tempLow: -5,
+    stateLow: "curry_ice",
     reactions: {
         "meat": { elem1: "curry", elem2: "cooked_meat", chance: 0.05 },
         "potato": { elem1: "curry", elem2: "mashed_potato", chance: 0.05 }
     }
+};
+
+elements.curry_ice = {
+    color: ["#fbbf24", "#f59e0b", "#fcd34d"],
+    behavior: behaviors.WALL,
+    category: "food",
+    state: "solid",
+    density: 1200,
+    temp: -10,
+    tempHigh: 0,
+    stateHigh: "curry",
+    breakInto: "curry_ice"
 };
 
 runAfterLoad(function() {
